@@ -1,0 +1,949 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 模型库 - AI Model Database, Pricing, History Data & RSS</title>
+    <meta name="description" content="AI 模型库 / AI Model Database 提供多平台 AI 模型查询、模型价格、历史价格数据、上下文长度、输入输出模态、发布时间、更新时间、公开数据来源整理，并提供 RSS 等接口能力。">
+    <meta name="keywords" content="AI模型库,AI Model Database,模型价格,AI model pricing,AI模型价格,LLM pricing,模型历史数据,model history data,OpenRouter,大模型查询,LLM database,模型排行榜,model ranking,模型RSS,RSS feed,AI模型数据,AI model data">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="bingbot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="baiduspider" content="index, follow">
+    <!-- 部署后可在这里补充真实的站点验证码：Google Search Console、Bing Webmaster、百度搜索资源平台、搜狗、360、神马等。 -->
+    <meta name="author" content="模型库">
+    <meta name="language" content="zh-CN,en">
+    <meta name="distribution" content="global">
+    <meta name="rating" content="general">
+    <meta name="application-name" content="AI 模型库">
+    <meta name="apple-mobile-web-app-title" content="AI 模型库">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="applicable-device" content="pc,mobile">
+    <meta name="renderer" content="webkit">
+    <meta name="force-rendering" content="webkit">
+    <meta name="format-detection" content="telephone=no,email=no,address=no">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Cache-Control" content="public">
+    <meta name="theme-color" content="#2563eb">
+    <!-- 部署到正式域名后建议补充 canonical、hreflang 和 RSS alternate，例如 /rss.xml 或 /feed.xml。 -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:site_name" content="AI 模型库">
+    <meta property="og:title" content="AI 模型库 - AI Model Database, Pricing, History Data & RSS">
+    <meta property="og:description" content="查询多个平台的 AI 模型数据、历史价格、上下文长度、输入输出模态和更新时间。Search AI model pricing, history data, providers and RSS feeds.">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="AI 模型库 - AI Model Database, Pricing, History Data & RSS">
+    <meta name="twitter:description" content="查询多个平台的 AI 模型数据、历史价格、上下文长度、输入输出模态和更新时间。Search AI model pricing, history data and RSS feeds.">
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": "AI 模型库",
+            "alternateName": ["模型库", "AI Model Database", "AI Models Pricing", "LLM Pricing Database"],
+            "inLanguage": ["zh-CN", "en"],
+            "description": "AI 模型库用于查询多个平台的 AI 模型公开数据、历史价格、模型来源、上下文长度、输入输出模态、发布时间和更新时间，并提供 RSS 等接口能力。AI Model Database for pricing, history data, providers, modalities and RSS feeds.",
+            "potentialAction": {
+                "@type": "SearchAction",
+                "target": {
+                    "@type": "EntryPoint",
+                    "urlTemplate": "?q={search_term_string}"
+                },
+                "query-input": "required name=search_term_string"
+            }
+        }
+    </script>
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "Dataset",
+            "name": "AI 模型公开数据与历史价格记录 / AI Model Public Data and Pricing History",
+            "inLanguage": ["zh-CN", "en"],
+            "description": "收集并整理互联网上公开发布的 AI 模型数据，包含模型名称、模型 ID、厂商、价格、历史价格、上下文长度、模态、发布时间和更新时间。Collects public AI model data including model IDs, providers, pricing, history data, context window, modalities and update time.",
+            "keywords": ["AI模型", "AI Model Database", "模型价格", "AI model pricing", "历史价格", "model history data", "OpenRouter", "LLM", "RSS"],
+            "isAccessibleForFree": true,
+            "creator": {
+                "@type": "Organization",
+                "name": "AI 模型库"
+            }
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        /* 保持表头和滚动条对齐 */
+        #scrollContainer {
+            overflow-x: auto;
+            overflow-y: auto;
+            scrollbar-gutter: stable;
+        }
+        #scrollContainer::-webkit-scrollbar-track { margin-top: 0; }
+
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .truncate-cell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .row-active {
+            background-color: #f0fdfa !important; 
+            box-shadow: inset 0 2px 0 0 #2dd4bf, inset 0 -2px 0 0 #2dd4bf !important; 
+            z-index: 20;
+            position: relative;
+        }
+
+        .provider-icon {
+            width: 18px;
+            height: 18px;
+            flex: 0 0 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .provider-icon svg {
+            width: 16px;
+            height: 16px;
+            display: block;
+        }
+
+        #popoverTableBody td:nth-child(4),
+        #popoverTableBody td:nth-child(5) {
+            font-size: 11px;
+        }
+
+    </style>
+</head>
+<body class="bg-[#f8fafc] font-sans text-gray-800 antialiased overflow-hidden flex flex-col h-screen">
+
+    <header class="h-14 w-full bg-white/70 backdrop-blur-md border-b border-gray-200 flex items-center px-6 shrink-0 z-30 shadow-sm relative">
+        <div class="flex items-center w-full max-w-[1600px] mx-auto px-4 h-full">
+            <div class="flex items-center space-x-3 shrink-0 mr-12">
+                <div class="bg-blue-600 p-1.5 rounded-lg">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
+                    </svg>
+                </div>
+                <span class="text-lg font-bold text-gray-900 tracking-wide">模型库</span>
+            </div>
+            
+            <nav class="flex h-full space-x-8">
+                <a id="rankNavLink" href="#ranking" class="relative flex items-center h-full text-sm font-semibold text-blue-600">
+                    排行
+                    <div class="nav-indicator absolute bottom-0 left-0 w-full h-[3px] bg-blue-600 rounded-t-md"></div>
+                </a>
+                <a id="introNavLink" href="#statement" class="relative flex items-center h-full text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">
+                    声明
+                    <div class="nav-indicator hidden absolute bottom-0 left-0 w-full h-[3px] bg-blue-600 rounded-t-md"></div>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <noscript>
+        <section>
+            <h1>AI 模型库 - 模型价格、历史数据与多平台模型查询</h1>
+            <p>本站收集互联网上公开发布的 AI 模型数据，整理模型名称、模型 ID、厂商、价格、历史价格、上下文长度、输入输出模态、发布时间和更新时间，方便用户查询和对比多个平台的模型数据，并提供 RSS 等接口能力。</p>
+            <p>AI Model Database collects public AI model data, model IDs, providers, pricing, pricing history, context window, modalities, release dates, update time and RSS feed capabilities for global users.</p>
+            <p>当前数据来源包含 OpenRouter。若页面内容存在错误、侵权或其他问题，请联系本站核实处理，确认后将及时更正或删除。</p>
+        </section>
+    </noscript>
+
+    <div class="w-full flex-1 flex justify-center overflow-hidden">
+        <div class="w-full max-w-[1600px] flex h-full bg-white shadow-sm border-x border-gray-200">
+            
+            <aside id="filtersAside" class="w-60 border-r border-gray-100 bg-gray-50/30 p-4 hidden md:flex flex-col shrink-0 z-20 overflow-y-auto">
+                <div class="mb-6">
+                    <div class="flex items-center justify-between px-2 mb-2">
+                        <h3 class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">厂商</h3>
+                    </div>
+                    <ul id="providerFilterList" class="space-y-1 text-sm text-gray-600 font-medium max-h-[244px] overflow-y-auto pr-1"></ul>
+                    <button id="providerToggleBtn" class="hidden mt-2 w-full px-3 py-1.5 text-[11px] text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors">更多</button>
+                </div>
+                <div class="mb-6">
+                    <h3 class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2 px-2">输入模型</h3>
+                    <ul id="inputModalityFilterList" class="space-y-1 text-sm text-gray-600 font-medium"></ul>
+                </div>
+                <div class="mb-6">
+                    <h3 class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2 px-2">输出模型</h3>
+                    <ul id="outputModalityFilterList" class="space-y-1 text-sm text-gray-600 font-medium"></ul>
+                </div>
+            </aside>
+
+            <main class="flex-1 flex flex-col min-w-0 bg-white relative">
+                <section id="rankingPage" class="flex-1 flex flex-col min-h-0">
+                <div class="px-6 py-3.5 shrink-0 border-b border-gray-100 bg-white z-20 flex items-center justify-between">
+                    <div class="flex items-center space-x-3 shrink-0">
+                        <div>
+                            <h1 class="text-lg font-bold text-gray-900 tracking-tight">AI 模型数据与历史价格查询</h1>
+                            <p class="text-xs text-gray-500 mt-1">查询多平台模型价格、历史数据、上下文长度、模态和更新时间，支持 RSS 等接口能力。</p>
+                            <p class="sr-only">AI Model Database for model pricing, LLM history data, providers, context window, input and output modalities, update time and RSS feeds.</p>
+                        </div>
+                        <div class="text-[11px] text-blue-600 font-medium bg-blue-50 border border-blue-100 px-2.5 py-0.5 rounded-full flex items-center mt-0.5">
+                            共收录<span id="totalCountDisplay" class="font-bold font-mono ml-1 mr-1">0</span> 个模型
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-3 shrink-0">
+                        <div class="relative w-80">
+                            <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                            <input type="text" id="searchInput" placeholder="输入模型名称或ID进行检索..." class="w-full pl-9 pr-3 py-1.5 text-xs border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all bg-gray-50/50 hover:bg-white"/>
+                        </div>
+                        
+                        <div class="flex items-center shrink-0 border border-gray-200 rounded bg-white overflow-hidden hover:border-gray-300 transition-colors shadow-sm">
+                            <select id="sortFieldSelect" class="px-3 py-1.5 text-xs bg-transparent focus:outline-none cursor-pointer text-gray-700 border-r border-gray-200">
+                                <option value="created_at">发布时间</option>
+                                <option value="price_input">输入价格</option>
+                                <option value="price_output">输出价格</option>
+                                <option value="context_window">上下文长度</option>
+                            </select>
+                            <button id="sortOrderBtn" class="px-2 py-1.5 bg-gray-50 hover:bg-gray-100 text-gray-700 transition-colors outline-none focus:outline-none flex items-center justify-center w-8" title="点击切换升降序">
+                                <svg id="sortIcon" class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M6.4 3h2.9v13.2l3.2-3.2 2 2L7.85 21.6 1.2 15l2-2 3.2 3.2V3Z"></path>
+                                    <path d="M13.2 4.2h7.4V7h-7.4V4.2Z"></path>
+                                    <path d="M13.2 9.1h8.9v2.8h-8.9V9.1Z"></path>
+                                    <path d="M13.2 14h10.1v2.8H13.2V14Z"></path>
+                                    <path d="M13.2 18.9H24v2.8H13.2v-2.8Z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex-1 overflow-auto relative border-l border-gray-50" id="scrollContainer">
+                    <table class="w-full text-left text-sm table-fixed whitespace-nowrap min-w-[1150px]">
+                        <thead class="bg-gray-50 sticky top-0 z-30 text-[11px] uppercase text-gray-500 font-semibold tracking-wider shadow-[0_1px_0_#e5e7eb]">
+                            <tr id="mainTableHeadRow">
+                                <th class="px-6 py-4 w-28 text-left border-r border-transparent">厂商</th>
+                                <th class="px-4 py-4 w-48 text-left">模型名称</th>
+                                <th class="px-4 py-4 w-52 text-left">模型 ID</th>
+                                <th class="px-4 py-4 w-28 text-center">输入模态</th>
+                                <th class="px-4 py-4 w-28 text-center">输出模态</th>
+                                <th class="px-4 py-4 w-36 text-center">最大上下文/输出</th>
+                                <th class="px-4 py-4 w-28 text-right">输入价 ($/M)</th>
+                                <th class="px-4 py-4 w-28 text-right">输出价 ($/M)</th>
+                                <th class="px-4 py-4 w-28 text-right">更新时间</th>
+                                <th class="px-6 py-4 w-28 text-right border-r border-transparent">发布时间</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody" class="divide-y divide-gray-100 text-gray-600 bg-white">
+                            </tbody>
+                    </table>
+
+                    <div id="loadingIndicator" class="py-8 text-center text-xs text-gray-400 hidden">
+                        <svg class="animate-spin inline-block w-4 h-4 mr-2 text-blue-500" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                        数据加载中...
+                    </div>
+                    <div id="endIndicator" class="py-8 text-center text-[11px] text-gray-300 hidden">—— 已触底 ——</div>
+                    <div id="sentinel" class="h-4 w-full shrink-0"></div>
+                </div>
+                </section>
+
+                <section id="introPage" class="hidden flex-1 overflow-y-auto bg-white">
+                    <div class="max-w-5xl mx-auto px-6 py-8 md:px-10 md:py-10">
+                        <div class="border-b border-gray-100 pb-6 mb-8">
+                            <div class="inline-flex items-center px-2.5 py-1 rounded bg-blue-50 text-blue-600 text-[11px] font-semibold border border-blue-100 mb-4">关于本站</div>
+                            <h1 class="text-2xl font-bold text-gray-900 tracking-tight mb-3">模型库数据说明</h1>
+                            <p class="text-sm leading-7 text-gray-600 max-w-3xl">
+                                本网站仅收集互联网上公开发布的数据内容，并对相关模型信息进行整理、记录和展示，方便用户检索与对比。
+                            </p>
+                        </div>
+
+                        <div class="border border-gray-200 rounded-lg overflow-hidden mb-8">
+                            <div class="px-5 py-4 border-b border-gray-100 bg-gray-50/60">
+                                <h2 class="text-sm font-bold text-gray-900">数据来源</h2>
+                            </div>
+                            <div class="divide-y divide-gray-100">
+                                <div class="px-5 py-4 flex items-center justify-between">
+                                    <div>
+                                        <div class="text-sm font-semibold text-gray-900">OpenRouter</div>
+                                        <div class="text-xs text-gray-500 mt-1">公开模型与价格数据</div>
+                                    </div>
+                                    <a href="https://openrouter.ai" target="_blank" rel="noopener noreferrer" class="text-xs text-blue-600 hover:text-blue-700 font-medium">访问来源</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border border-amber-100 bg-amber-50/70 rounded-lg p-5">
+                            <h2 class="text-sm font-bold text-gray-900 mb-2">问题反馈</h2>
+                            <p class="text-sm leading-7 text-gray-600">
+                                如本站展示的内容涉及错误、侵权或其他问题，请联系我们核实处理。确认后将及时更正或删除相关内容。
+                            </p>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 pointer-events-none items-center"></div>
+
+    <div id="pricePopover" class="fixed z-50 bg-white border border-gray-200 shadow-xl rounded-lg transform transition-all duration-200 scale-y-0 opacity-0 pointer-events-none flex flex-col overflow-hidden">
+        <div class="flex w-full h-[210px] box-border">
+            <div id="popoverLeftPanel" class="flex flex-col border-r border-gray-100 p-4 box-border shrink-0 bg-white">
+                <div class="flex items-center space-x-2 mb-2">
+                    <span class="px-2 py-0.5 bg-gray-100 text-gray-500 text-[10px] rounded capitalize shrink-0" id="popoverProvider"></span>
+                    <span class="font-bold text-gray-900 text-sm truncate" id="popoverName"></span>
+                </div>
+                <div class="flex items-center text-[11px] text-gray-400 font-mono mb-4">
+                    <span class="truncate" id="popoverIdText"></span>
+                    <button onclick="copyToClipboard(document.getElementById('popoverIdText').innerText, this); event.stopPropagation();" class="ml-1 p-1 hover:text-blue-500 hover:bg-blue-50 rounded transition-colors outline-none shrink-0" title="复制完整ID">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                    </button>
+                </div>
+                
+                <div class="flex items-center space-x-2 mb-3 bg-gray-50 border border-gray-100 px-2 py-1.5 rounded w-fit">
+                    <span class="text-[10px] text-gray-400 mr-1 font-medium">支持模态</span>
+                    <div id="popoverInMods"></div>
+                    <span class="text-gray-300 text-[10px] mx-1">→</span>
+                    <div id="popoverOutMods"></div>
+                </div>
+
+                <div id="popoverDescription" class="mt-auto text-[11px] leading-5 text-gray-500 overflow-y-auto pr-1 max-h-[82px]"></div>
+            </div>
+
+            <div id="popoverMiddlePanel" class="flex flex-col border-r border-gray-100 pt-4 pb-2 px-4 box-border shrink-0 bg-white">
+                <div class="text-[11px] text-gray-400 px-1 font-medium shrink-0 flex justify-between items-center">
+                    <span>历史价格波动</span>
+                    <span class="text-[9px] bg-gray-50 px-1.5 rounded border border-gray-100 text-gray-400">近180天</span>
+                </div>
+                <div id="echarts-container" class="w-full flex-1 mt-1"></div>
+            </div>
+
+            <div id="popoverRightPanel" class="flex-1 flex flex-col h-full overflow-hidden box-border bg-[#fafafa]">
+                <div class="overflow-y-auto hide-scrollbar h-full">
+                    <table class="w-full text-right text-xs table-fixed">
+                        <thead class="text-gray-400 sticky top-0 bg-[#fafafa]/95 backdrop-blur z-20">
+                            <tr>
+                                <th id="popColChannel" class="px-4 pt-4 pb-2 font-normal text-left border-b border-gray-100 shrink-0 text-[11px]">提供渠道 (Channel)</th>
+                                <th id="popColIn" class="px-4 pt-4 pb-2 font-normal text-right border-b border-gray-100 shrink-0 text-[11px]">输入价</th>
+                                <th id="popColOut" class="px-4 pt-4 pb-2 font-normal text-right border-b border-gray-100 shrink-0 text-[11px]">输出价</th>
+                                <th id="popColUpdatedAt" class="px-3 pt-4 pb-2 font-normal text-right border-b border-gray-100 shrink-0 text-[11px]">更新时间</th>
+                                <th id="popColOfficial" class="px-3 pt-4 pb-2 font-normal text-right border-b border-gray-100 shrink-0 text-[11px]">官网</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-gray-600 divide-y divide-gray-50 bg-white" id="popoverTableBody">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = '//mdl.c2o.ltd/api/models';
+        const MODEL_DETAIL_API_URL = '//mdl.c2o.ltd/api/models/detail';
+        
+        let rankingLoaded = false;
+        let currentPage = 1, isLoading = false, hasMore = true;
+        let currentSearch = '';
+        let providerExpanded = false;
+        let latestFilters = null;
+        const selectedProviders = new Set();
+        const selectedInputModalities = new Set();
+        const selectedOutputModalities = new Set();
+        
+        // 排序状态
+        let currentSortField = 'created_at';
+        let currentSortOrder = 'desc';
+
+        const tableBody = document.getElementById('tableBody');
+        const mainTableHeadRow = document.getElementById('mainTableHeadRow');
+        const searchInput = document.getElementById('searchInput');
+        const sortFieldSelect = document.getElementById('sortFieldSelect');
+        const sortOrderBtn = document.getElementById('sortOrderBtn');
+        const sortIcon = document.getElementById('sortIcon');
+        const rankNavLink = document.getElementById('rankNavLink');
+        const introNavLink = document.getElementById('introNavLink');
+        const rankingPage = document.getElementById('rankingPage');
+        const introPage = document.getElementById('introPage');
+        const filtersAside = document.getElementById('filtersAside');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const endIndicator = document.getElementById('endIndicator');
+        const sentinel = document.getElementById('sentinel');
+        const scrollContainer = document.getElementById('scrollContainer');
+        const toastContainer = document.getElementById('toastContainer');
+        const pricePopover = document.getElementById('pricePopover');
+        const providerFilterList = document.getElementById('providerFilterList');
+        const inputModalityFilterList = document.getElementById('inputModalityFilterList');
+        const outputModalityFilterList = document.getElementById('outputModalityFilterList');
+        const providerToggleBtn = document.getElementById('providerToggleBtn');
+        
+        let priceChart = null;
+        let currentPriceHistory = null;
+        let detailRequestSeq = 0;
+
+        function setNavActive(activeLink, inactiveLink) {
+            activeLink.classList.remove('text-gray-500', 'font-medium');
+            activeLink.classList.add('text-blue-600', 'font-semibold');
+            activeLink.querySelector('.nav-indicator')?.classList.remove('hidden');
+
+            inactiveLink.classList.remove('text-blue-600', 'font-semibold');
+            inactiveLink.classList.add('text-gray-500', 'font-medium');
+            inactiveLink.querySelector('.nav-indicator')?.classList.add('hidden');
+        }
+
+        function showPage(pageName) {
+            const isIntro = pageName === 'intro';
+            rankingPage.classList.toggle('hidden', isIntro);
+            rankingPage.classList.toggle('flex', !isIntro);
+            introPage.classList.toggle('hidden', !isIntro);
+            filtersAside.classList.add('hidden');
+            filtersAside.classList.toggle('md:flex', !isIntro);
+
+            if (isIntro) {
+                hidePopover();
+                setNavActive(introNavLink, rankNavLink);
+                return;
+            }
+
+            setNavActive(rankNavLink, introNavLink);
+            if (!rankingLoaded) fetchModels(true);
+        }
+
+        function syncPageFromHash() {
+            showPage(['#statement', '#intro'].includes(window.location.hash) ? 'intro' : 'ranking');
+        }
+
+        function buildHistoryChartOption(history) {
+            const channels = history ? Object.keys(history) : [];
+            const preferredChannel = channels[0];
+            const rows = preferredChannel ? history[preferredChannel] || [] : [];
+            if (!rows.length) return null;
+            return {
+                grid: { left: 5, right: 5, top: 10, bottom: 20, containLabel: false },
+                tooltip: {
+                    trigger: 'axis',
+                    textStyle: { fontSize: 10 },
+                    padding: [4, 8],
+                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                    borderColor: '#e5e7eb',
+                    extraCssText: 'box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); border-radius: 4px;'
+                },
+                xAxis: {
+                    type: 'category',
+                    show: false,
+                    boundaryGap: false,
+                    data: rows.map(row => formatDate(row.created_at))
+                },
+                yAxis: { type: 'value', show: true, splitLine: { lineStyle: { type: 'dashed', color: '#f3f4f6' } }, axisLabel: { show: false } },
+                color: ['#10b981', '#3b82f6'],
+                legend: {
+                    bottom: 0, icon: 'circle', itemWidth: 5, itemHeight: 5,
+                    textStyle: { color: '#9ca3af', fontSize: 9 }, data: ['输入价 ($/M)', '输出价 ($/M)']
+                },
+                series: [
+                    {
+                        name: '输入价 ($/M)', type: 'line', smooth: 0.4, symbolSize: 0, showSymbol: false,
+                        lineStyle: { width: 2, shadowColor: 'rgba(16, 185, 129, 0.2)', shadowBlur: 2, shadowOffsetY: 1 },
+                        areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(16, 185, 129, 0.15)' }, { offset: 1, color: 'rgba(16, 185, 129, 0)' }]) },
+                        data: rows.map(row => Number(row.price_input || 0) * 1000000)
+                    },
+                    {
+                        name: '输出价 ($/M)', type: 'line', smooth: 0.4, symbolSize: 0, showSymbol: false,
+                        lineStyle: { width: 2, shadowColor: 'rgba(59, 130, 246, 0.2)', shadowBlur: 2, shadowOffsetY: 1 },
+                        data: rows.map(row => Number(row.price_output || 0) * 1000000)
+                    }
+                ]
+            };
+        }
+
+        function initOrUpdateEChart() {
+            if (!priceChart) {
+                priceChart = echarts.init(document.getElementById('echarts-container'));
+            }
+            const detailOption = buildHistoryChartOption(currentPriceHistory);
+            if (detailOption) {
+                priceChart.setOption(detailOption, true);
+                priceChart.resize();
+                return;
+            }
+            
+            const generateData = (base) => Array.from({length: 7}, () => +(base + Math.random()*0.2 - 0.1).toFixed(2));
+            
+            const option = {
+                grid: { left: 5, right: 5, top: 10, bottom: 20, containLabel: false },
+                tooltip: {
+                    trigger: 'axis',
+                    textStyle: { fontSize: 10 },
+                    padding: [4, 8],
+                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                    borderColor: '#e5e7eb',
+                    extraCssText: 'box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); border-radius: 4px;'
+                },
+                xAxis: { type: 'category', show: false, boundaryGap: false, data: ['-30天', '-25天', '-20天', '-15天', '-10天', '-5天', '今天'] },
+                yAxis: { type: 'value', show: true, splitLine: { lineStyle: { type: 'dashed', color: '#f3f4f6' } }, axisLabel: { show: false } },
+                color: ['#10b981', '#3b82f6'],
+                legend: {
+                    bottom: 0, icon: 'circle', itemWidth: 5, itemHeight: 5,
+                    textStyle: { color: '#9ca3af', fontSize: 9 }, data: ['输入价 ($/M)', '输出价 ($/M)']
+                },
+                series: [
+                    {
+                        name: '输入价 ($/M)', type: 'line', smooth: 0.4, symbolSize: 0, showSymbol: false,
+                        lineStyle: { width: 2, shadowColor: 'rgba(16, 185, 129, 0.2)', shadowBlur: 2, shadowOffsetY: 1 },
+                        areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(16, 185, 129, 0.15)' }, { offset: 1, color: 'rgba(16, 185, 129, 0)' }]) },
+                        data: generateData(0.5)
+                    },
+                    {
+                        name: '输出价 ($/M)', type: 'line', smooth: 0.4, symbolSize: 0, showSymbol: false,
+                        lineStyle: { width: 2, shadowColor: 'rgba(59, 130, 246, 0.2)', shadowBlur: 2, shadowOffsetY: 1 },
+                        data: generateData(1.5)
+                    }
+                ]
+            };
+            priceChart.setOption(option);
+            priceChart.resize();
+        }
+        window.addEventListener('resize', () => { if(priceChart) priceChart.resize(); });
+
+        let popoverTimeout;
+        let rowHoverTimeout;
+        let activeRowEl = null;
+        function showPopover(trElement, modelInfo) {
+            clearTimeout(popoverTimeout);
+            clearTimeout(rowHoverTimeout);
+            const requestSeq = ++detailRequestSeq;
+            currentPriceHistory = null;
+
+            if (activeRowEl) activeRowEl.classList.remove('row-active');
+            activeRowEl = trElement;
+            activeRowEl.classList.add('row-active');
+
+            document.getElementById('popoverProvider').textContent = modelInfo.provider;
+            document.getElementById('popoverName').textContent = modelInfo.name;
+            document.getElementById('popoverIdText').textContent = modelInfo.id;
+            document.getElementById('popoverInMods').innerHTML = renderModalityIcons(modelInfo.inModsStr);
+            document.getElementById('popoverOutMods').innerHTML = renderModalityIcons(modelInfo.outModsStr);
+            document.getElementById('popoverDescription').textContent = '介绍加载中...';
+
+            const ths = mainTableHeadRow.children;
+            const leftWidth = ths[0].offsetWidth + ths[1].offsetWidth;
+            const middleWidth = ths[2].offsetWidth + ths[3].offsetWidth + ths[4].offsetWidth;
+            document.getElementById('popoverLeftPanel').style.width = `${leftWidth}px`;
+            document.getElementById('popoverMiddlePanel').style.width = `${middleWidth}px`;
+            document.getElementById('popColChannel').style.width = `${ths[5].offsetWidth}px`;
+            document.getElementById('popColIn').style.width = `${ths[6].offsetWidth}px`;
+            document.getElementById('popColOut').style.width = `${ths[7].offsetWidth}px`;
+            document.getElementById('popColUpdatedAt').style.width = `${ths[8].offsetWidth}px`;
+            document.getElementById('popColOfficial').style.width = `${ths[9].offsetWidth}px`;
+
+            document.getElementById('popoverTableBody').innerHTML = `
+                <tr>
+                    <td colspan="5" class="px-4 py-8 text-center text-gray-400 text-xs">加载渠道价格...</td>
+                </tr>
+            `;
+
+            const rect = trElement.getBoundingClientRect();
+            const scrollRect = scrollContainer.getBoundingClientRect();
+            const popoverHeight = 210;
+            if ((window.innerHeight - rect.bottom) < popoverHeight + 10 && rect.top > popoverHeight + 10) {
+                pricePopover.style.top = `${rect.top - popoverHeight}px`;
+                pricePopover.style.transformOrigin = 'bottom';
+            } else {
+                pricePopover.style.top = `${rect.bottom}px`;
+                pricePopover.style.transformOrigin = 'top';
+            }
+
+            pricePopover.style.left = `${scrollRect.left}px`;
+            pricePopover.style.width = `${scrollContainer.clientWidth}px`;
+            pricePopover.classList.remove('scale-y-0', 'opacity-0', 'pointer-events-none');
+            pricePopover.classList.add('scale-y-100', 'opacity-100', 'pointer-events-auto');
+
+            setTimeout(initOrUpdateEChart, 50);
+            loadModelDetail(modelInfo.id, requestSeq, modelInfo);
+        }
+
+        async function loadModelDetail(modelId, requestSeq, fallbackInfo) {
+            try {
+                const response = await fetch(`${MODEL_DETAIL_API_URL}?model_id=${encodeURIComponent(modelId)}`);
+                const result = await response.json();
+                if (requestSeq !== detailRequestSeq || !result.success) return;
+                const detail = result.data;
+                const model = detail.model || {};
+                document.getElementById('popoverProvider').textContent = model.provider || fallbackInfo.provider;
+                document.getElementById('popoverName').textContent = model.name || fallbackInfo.name;
+                document.getElementById('popoverInMods').innerHTML = renderModalityIcons(model.modalities_in || fallbackInfo.inModsStr);
+                document.getElementById('popoverOutMods').innerHTML = renderModalityIcons(model.modalities_out || fallbackInfo.outModsStr);
+                renderDescription(model.description);
+                currentPriceHistory = detail.price_history_180_days || null;
+                renderChannelRows(detail.channels || [], model.first_channel);
+                initOrUpdateEChart();
+            } catch (error) {
+                if (requestSeq !== detailRequestSeq) return;
+                document.getElementById('popoverTableBody').innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-red-400 text-xs">详情加载失败</td></tr>';
+                document.getElementById('popoverDescription').textContent = '介绍加载失败';
+                console.error(error);
+            }
+        }
+
+        function renderDescription(description) {
+            const el = document.getElementById('popoverDescription');
+            const text = String(description || '').trim();
+            if (!text) {
+                el.textContent = '-';
+                return;
+            }
+            el.innerHTML = escapeHtml(text)
+                .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1')
+                .replace(/\n/g, '<br>');
+        }
+
+        function renderChannelRows(channels, officialChannel) {
+            const tbody = document.getElementById('popoverTableBody');
+            if (!channels.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-gray-400 text-xs">暂无渠道价格</td></tr>';
+                return;
+            }
+            tbody.innerHTML = channels.map(channel => {
+                const isOfficial = officialChannel && channel.channel === officialChannel;
+                return `
+                    <tr class="${isOfficial ? 'bg-emerald-50/20' : 'hover:bg-gray-50'} transition-colors">
+                        <td class="px-4 py-2.5 text-left">
+                            <div class="flex items-center justify-start">
+                                <span class="w-1.5 h-1.5 rounded-full ${isOfficial ? 'bg-emerald-500' : 'bg-blue-500'} mr-2 shrink-0"></span>
+                                <span class="truncate ${isOfficial ? 'text-gray-800 font-medium' : ''}">${escapeHtml(channel.channel || '-')}</span>
+                            </div>
+                        </td>
+                        <td class="px-4 py-2.5 font-mono ${isOfficial ? 'text-emerald-600 font-medium' : 'text-gray-500'} text-right">${formatPricePerMillion(channel.price_input)}</td>
+                        <td class="px-4 py-2.5 font-mono ${isOfficial ? 'text-emerald-600 font-medium' : 'text-gray-500'} text-right">${formatPricePerMillion(channel.price_output)}</td>
+                        <td class="px-3 py-2.5 text-gray-400 text-[11px] text-right">${formatRelativeTime(channel.created_at || channel.updated_at)}</td>
+                        <td class="px-3 py-2.5 ${isOfficial ? 'text-blue-500' : 'text-gray-300'} text-[11px] text-right">${isOfficial ? '官网' : '-'}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function hidePopover() {
+            clearTimeout(rowHoverTimeout);
+            popoverTimeout = setTimeout(() => {
+                pricePopover.classList.remove('scale-y-100', 'opacity-100', 'pointer-events-auto');
+                pricePopover.classList.add('scale-y-0', 'opacity-0', 'pointer-events-none');
+                
+                if (activeRowEl) {
+                    activeRowEl.classList.remove('row-active');
+                    activeRowEl = null;
+                }
+            }, 100);
+        }
+
+        pricePopover.addEventListener('mouseenter', () => clearTimeout(popoverTimeout));
+        pricePopover.addEventListener('mouseleave', () => hidePopover());
+
+        function getIconForModality(type) {
+            const svgClass = "w-[14px] h-[14px] text-gray-400"; 
+            if (type === 'text') return `<svg class="${svgClass}" fill="none" stroke="currentColor" viewBox="0 0 24 24" title="文本"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7V4h16v3M9 20h6M12 4v16"></path></svg>`;
+            if (type === 'image') return `<svg class="${svgClass}" fill="none" stroke="currentColor" viewBox="0 0 24 24" title="图片/视觉"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></rect><circle cx="8.5" cy="8.5" r="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></circle><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21 15-5-5L5 21"></path></svg>`;
+            if (type === 'video') return `<svg class="${svgClass}" fill="none" stroke="currentColor" viewBox="0 0 24 24" title="视频"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.934a.5.5 0 0 0-.777-.416L16 11"></path><rect width="14" height="14" x="2" y="5" rx="2" ry="2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></rect></svg>`;
+            if (type === 'audio') return `<svg class="${svgClass}" fill="none" stroke="currentColor" viewBox="0 0 24 24" title="语音/音频"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16M8 8v8M4 11v2M16 8v8M20 11v2"></path></svg>`;
+            return '';
+        }
+
+        const modalityOrderMap = { 'text': 1, 'image': 2, 'audio': 3, 'video': 4 };
+        const modalityLabelMap = {
+            text: '文本',
+            image: '图像',
+            audio: '音频',
+            video: '视频',
+            file: '文件',
+            embeddings: '嵌入',
+            rerank: '重排',
+            speech: '语音'
+        };
+
+        function getModalityLabel(value) {
+            const key = String(value || '').toLowerCase();
+            return modalityLabelMap[key] || value;
+        }
+
+        function getFilterModalityIcon(value, active) {
+            const type = String(value || '').toLowerCase();
+            const svgClass = `w-3.5 h-3.5 shrink-0 ${active ? 'text-blue-500' : 'text-gray-400 group-hover:text-gray-500'}`;
+            if (type === 'text') return `<svg class="${svgClass}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7V4h16v3M9 20h6M12 4v16"></path></svg>`;
+            if (type === 'image') return `<svg class="${svgClass}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></rect><circle cx="8.5" cy="8.5" r="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></circle><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21 15-5-5L5 21"></path></svg>`;
+            if (type === 'video') return `<svg class="${svgClass}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.934a.5.5 0 0 0-.777-.416L16 11"></path><rect width="14" height="14" x="2" y="5" rx="2" ry="2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></rect></svg>`;
+            if (type === 'audio' || type === 'speech') return `<svg class="${svgClass}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16M8 8v8M4 11v2M16 8v8M20 11v2"></path></svg>`;
+            if (type === 'file') return `<svg class="${svgClass}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 2v6h6"></path></svg>`;
+            if (type === 'embeddings') return `<svg class="${svgClass}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2" stroke-width="2"></circle><circle cx="18" cy="6" r="2" stroke-width="2"></circle><circle cx="12" cy="18" r="2" stroke-width="2"></circle><path stroke-linecap="round" stroke-width="2" d="M8 7.5l3 8M16 7.5l-3 8M8 6h8"></path></svg>`;
+            if (type === 'rerank') return `<svg class="${svgClass}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 6h12M8 12h9M8 18h6M4 6h.01M4 12h.01M4 18h.01"></path></svg>`;
+            return '';
+        }
+
+        function renderModalityIcons(modalityStr) {
+            if (!modalityStr || modalityStr === '-') return '<span class="text-gray-300">-</span>';
+            const icons = modalityStr.split(',').map(m => m.trim().toLowerCase()) 
+                .sort((a, b) => (modalityOrderMap[a] || 99) - (modalityOrderMap[b] || 99))
+                .map(m => getIconForModality(m)).join('');
+            return `<div class="flex items-center justify-center space-x-1">${icons}</div>`;
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+
+        function resetAndFetch() {
+            currentPage = 1;
+            hasMore = true;
+            fetchModels(true);
+        }
+
+        function renderFilterList(container, values, selectedSet, options = {}) {
+            const visibleValues = options.limit && !options.expanded ? values.slice(0, options.limit) : values;
+            const getLabel = options.getLabel || (value => value);
+            const getIcon = options.getIcon || (() => '');
+            container.innerHTML = visibleValues.map(value => {
+                const active = selectedSet.has(value);
+                const label = getLabel(value);
+                const icon = getIcon(value, active);
+                return `
+                    <li class="filter-item flex items-center px-2.5 py-2 rounded-md cursor-pointer transition-colors group ${active ? 'bg-blue-50 text-blue-600' : 'hover:bg-gray-100'}" data-filter-value="${escapeHtml(value)}">
+                        <span class="w-3.5 h-3.5 mr-2 rounded-[3px] border flex items-center justify-center shrink-0 ${active ? 'border-blue-500 bg-blue-500' : 'border-gray-300 bg-white'}">
+                            ${active ? '<svg class="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>' : ''}
+                        </span>
+                        ${icon ? `<span class="mr-1.5">${icon}</span>` : ''}
+                        <span class="truncate ${active ? 'font-semibold' : 'group-hover:text-gray-900'}" title="${escapeHtml(label)}">${escapeHtml(label)}</span>
+                    </li>
+                `;
+            }).join('');
+            container.querySelectorAll('[data-filter-value]').forEach(item => {
+                item.addEventListener('click', () => {
+                    const value = item.getAttribute('data-filter-value');
+                    selectedSet.has(value) ? selectedSet.delete(value) : selectedSet.add(value);
+                    renderFilters(latestFilters);
+                    resetAndFetch();
+                });
+            });
+        }
+
+        function sortProviders(providers) {
+            const priority = [
+                ['google'],
+                ['openai'],
+                ['glm', 'z-ai', 'zai'],
+                ['deepseek', 'deepseek-ai'],
+                ['kimi', 'moonshot', 'moonshotai'],
+                ['qwen', 'alibaba']
+            ];
+            return [...providers].sort((a, b) => {
+                const left = String(a).toLowerCase();
+                const right = String(b).toLowerCase();
+                const leftIndex = priority.findIndex(keys => keys.some(key => left.includes(key)));
+                const rightIndex = priority.findIndex(keys => keys.some(key => right.includes(key)));
+                const normalizedLeft = leftIndex === -1 ? Number.MAX_SAFE_INTEGER : leftIndex;
+                const normalizedRight = rightIndex === -1 ? Number.MAX_SAFE_INTEGER : rightIndex;
+                if (normalizedLeft !== normalizedRight) return normalizedLeft - normalizedRight;
+                return left.localeCompare(right);
+            });
+        }
+
+        function renderFilters(filters) {
+            if (!filters) return;
+            latestFilters = filters;
+            const providers = sortProviders(filters.providers || []);
+            renderFilterList(providerFilterList, providers, selectedProviders, { limit: 6, expanded: providerExpanded });
+            providerToggleBtn.classList.toggle('hidden', providers.length <= 6);
+            providerToggleBtn.textContent = providerExpanded ? '收起' : '更多';
+            renderFilterList(inputModalityFilterList, filters.input_modalities || [], selectedInputModalities, { getLabel: getModalityLabel, getIcon: getFilterModalityIcon });
+            renderFilterList(outputModalityFilterList, filters.output_modalities || [], selectedOutputModalities, { getLabel: getModalityLabel, getIcon: getFilterModalityIcon });
+        }
+
+        providerToggleBtn.addEventListener('click', () => {
+            providerExpanded = !providerExpanded;
+            renderFilters(latestFilters);
+        });
+
+        function parseDate(dateStr) {
+            if (!dateStr) return new Date(NaN);
+            const value = String(dateStr).trim().replace(' ', 'T');
+            if (/[zZ]|[+-]\d{2}:?\d{2}$/.test(value)) return new Date(value);
+            return new Date(`${value}Z`);
+        }
+
+        function formatPricePerMillion(price) {
+            const numeric = Number(price);
+            if (!Number.isFinite(numeric) || numeric === 0) return '$0';
+            const perMillion = numeric * 1000000;
+            return `$${perMillion.toLocaleString(undefined, { maximumFractionDigits: 6 })}`;
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            const d = parseDate(dateStr);
+            if (isNaN(d.getTime())) return '-';
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+        
+        function formatRelativeTime(dateStr) {
+            if (!dateStr) return '-';
+            const d = parseDate(dateStr);
+            if (isNaN(d.getTime())) return '-';
+            const diffSeconds = Math.max(0, Math.floor((new Date() - d) / 1000));
+            if (diffSeconds < 60) return `<span class="text-blue-500">${diffSeconds}秒前</span>`;
+            const diffMinutes = Math.floor(diffSeconds / 60);
+            if (diffMinutes < 60) return `<span class="text-blue-500">${diffMinutes}分钟前</span>`;
+            const diffHours = Math.floor(diffMinutes / 60);
+            if (diffHours < 48) return `<span class="text-blue-400">${diffHours}小时前</span>`;
+            return formatDate(dateStr);
+        }
+        async function fetchModels(isNewSearch = false) {
+            if (isLoading || (!hasMore && !isNewSearch)) return;
+            isLoading = true; loadingIndicator.classList.remove('hidden');
+            if (isNewSearch) endIndicator.classList.add('hidden');
+
+            try {
+                // 使用当前筛选、排序和分页请求模型列表
+                const params = new URLSearchParams({ page: currentPage, size: 30, search: currentSearch, sort: currentSortField, order: currentSortOrder });
+                if (selectedProviders.size) params.set('providers', Array.from(selectedProviders).join(','));
+                if (selectedInputModalities.size) params.set('input_modalities', Array.from(selectedInputModalities).join(','));
+                if (selectedOutputModalities.size) params.set('output_modalities', Array.from(selectedOutputModalities).join(','));
+                const response = await fetch(`${API_BASE_URL}?${params}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    rankingLoaded = true;
+                    const items = result.data.items;
+                    renderFilters(result.data.filters);
+                    hasMore = currentPage < result.data.pagination.total_pages;
+                    document.getElementById('totalCountDisplay').innerText = (result.data.pagination?.total ?? result.data.total ?? 0).toLocaleString();
+                    renderTable(items, isNewSearch);
+                    if (!hasMore && items.length > 0) endIndicator.classList.remove('hidden');
+                }
+            } catch (error) { console.error(error); } 
+            finally { isLoading = false; loadingIndicator.classList.add('hidden'); }
+        }
+
+        function renderTable(items, clearExisting) {
+            if (clearExisting) tableBody.innerHTML = ''; 
+            items.forEach(model => {
+                const tr = document.createElement('tr');
+                tr.className = 'transition-colors group text-xs cursor-default hover:bg-gray-50/50 border-b border-gray-50 last:border-0'; 
+                
+                const ctxWindow = model.context_window ? model.context_window.toLocaleString() : '-';
+                const maxOutput = model.max_output_tokens ? model.max_output_tokens.toLocaleString() : '-';
+                const strInput = formatPricePerMillion(model.min_price_input);
+                const strOutput = formatPricePerMillion(model.min_price_output);
+                const createdDate = formatDate(model.created_at);
+
+                tr.innerHTML = `
+                    <td class="px-6 py-3.5 truncate-cell border-r border-transparent text-left border-gray-100 group-hover:border-transparent transition-colors">
+                        <span class="font-medium text-gray-500 capitalize" title="${model.provider}">${model.provider}</span>
+                    </td>
+                    <td class="px-4 py-3.5 truncate-cell text-left border-gray-100 group-hover:border-transparent transition-colors">
+                        <span class="font-semibold text-gray-900 truncate-cell block w-full" title="${model.name}">${model.name}</span>
+                    </td>
+                    <td class="px-4 py-3.5 text-left border-gray-100 group-hover:border-transparent transition-colors">
+                        <div class="flex items-center w-full max-w-full">
+                            <span class="text-[11px] text-gray-400 font-mono truncate-cell shrink" title="${model.model_id}">${model.model_id}</span>
+                            <button onclick="copyToClipboard('${model.model_id}', this); event.stopPropagation();" class="ml-1.5 p-1 text-gray-300 opacity-0 group-hover:opacity-100 group-hover:text-blue-500 hover:bg-blue-50 rounded transition-all shrink-0 outline-none" title="复制ID">
+                                <svg class="w-3.5 h-3.5 copy-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                            </button>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3.5 truncate-cell text-center border-gray-100 group-hover:border-transparent transition-colors">${renderModalityIcons(model.modalities_in)}</td>
+                    <td class="px-4 py-3.5 truncate-cell text-center border-gray-100 group-hover:border-transparent transition-colors">${renderModalityIcons(model.modalities_out)}</td>
+                    <td class="px-4 py-3.5 truncate-cell text-center border-gray-100 group-hover:border-transparent transition-colors">
+                        <span class="font-mono text-gray-600 text-xs">${ctxWindow}</span>
+                        <span class="text-[9px] text-gray-300 ml-1">/ ${maxOutput}</span>
+                    </td>
+                    <td class="px-4 py-3.5 truncate-cell text-right border-gray-100 group-hover:border-transparent transition-colors"><span class="font-mono text-emerald-500 font-medium">${strInput}</span></td>
+                    <td class="px-4 py-3.5 truncate-cell text-right border-gray-100 group-hover:border-transparent transition-colors"><span class="font-mono text-emerald-500 font-medium">${strOutput}</span></td>
+                    <td class="px-4 py-3.5 truncate-cell text-right border-gray-100 group-hover:border-transparent transition-colors"><span class="text-xs">${formatRelativeTime(model.updated_at || model.created_at)}</span></td>
+                    <td class="px-6 py-3.5 truncate-cell text-right border-r border-gray-100 group-hover:border-transparent border-transparent transition-colors">
+                        <span class="text-gray-400 font-mono text-[11px]">${createdDate}</span>
+                    </td>
+                `;
+
+                tr.addEventListener('mouseenter', () => {
+                    clearTimeout(rowHoverTimeout);
+                    rowHoverTimeout = setTimeout(() => {
+                        showPopover(tr, { 
+                            provider: model.provider, name: model.name, id: model.model_id, 
+                            inModsStr: model.modalities_in, outModsStr: model.modalities_out,
+                            updatedText: formatRelativeTime(model.updated_at || model.created_at),
+                            inPrice: strInput, outPrice: strOutput 
+                        });
+                    }, 500);
+                });
+                tr.addEventListener('mouseleave', () => hidePopover());
+
+                tableBody.appendChild(tr);
+            });
+        }
+
+        // 复制并显示 Toast
+        function copyToClipboard(text, btnElement) {
+            navigator.clipboard.writeText(text).then(() => {
+                // 临时切换按钮图标
+                if (btnElement) {
+                    const originalHTML = btnElement.innerHTML;
+                    btnElement.innerHTML = `<svg class="w-3.5 h-3.5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>`;
+                    setTimeout(() => { btnElement.innerHTML = originalHTML; }, 2000);
+                }
+
+                // 显示 Toast 提示
+                const toast = document.createElement('div');
+                toast.className = 'bg-gray-800 text-white px-4 py-2.5 rounded shadow-xl text-sm flex items-center transform transition-all duration-300 -translate-y-10 opacity-0 tracking-wide';
+                toast.innerHTML = `
+                    <svg class="w-4 h-4 mr-2 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span>已复制 <span class="font-mono text-emerald-400 ml-1">${text}</span></span>
+                `;
+                toastContainer.appendChild(toast);
+                // 触发动画
+                requestAnimationFrame(() => toast.classList.remove('-translate-y-10', 'opacity-0'));
+                // 2.5秒后消失
+                setTimeout(() => {
+                    toast.classList.add('-translate-y-10', 'opacity-0');
+                    setTimeout(() => toast.remove(), 300);
+                }, 2500);
+            });
+        }
+
+        // 排序事件
+        sortFieldSelect.addEventListener('change', (e) => {
+            currentSortField = e.target.value;
+            currentPage = 1; hasMore = true; fetchModels(true);
+        });
+
+        sortOrderBtn.addEventListener('click', () => {
+            // 切换排序方向
+            currentSortOrder = currentSortOrder === 'desc' ? 'asc' : 'desc';
+            
+            if (currentSortOrder === 'asc') {
+                sortIcon.classList.add('rotate-180');
+            } else {
+                sortIcon.classList.remove('rotate-180');
+            }
+            
+            currentPage = 1; hasMore = true; fetchModels(true);
+        });
+
+        function debounce(func, delay) {
+            let timeout;
+            return function(...args) { clearTimeout(timeout); timeout = setTimeout(() => func.apply(this, args), delay); };
+        }
+
+        searchInput.addEventListener('input', debounce((e) => {
+            currentSearch = e.target.value.trim();
+            currentPage = 1; hasMore = true; fetchModels(true);
+        }, 300));
+
+        const observer = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting && !isLoading && hasMore) { currentPage++; fetchModels(false); }
+        }, { root: scrollContainer, threshold: 0.1 });
+        observer.observe(sentinel);
+
+        window.addEventListener('hashchange', syncPageFromHash);
+        syncPageFromHash();
+    </script>
+</body>
+</html>
